@@ -162,10 +162,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   .cards{display:block;}
 }
 .empty{padding:30px;text-align:center;color:var(--soft);font-size:13.5px;}
-.modal-bg{position:fixed;inset:0;background:rgba(20,20,25,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+/* 모달: 창이 화면보다 길면 배경(오버레이) 전체가 스크롤 — 삼성인터넷 등 어떤 브라우저에서도 동작 */
+.modal-bg{position:fixed;inset:0;background:rgba(20,20,25,.45);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:20px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 .modal{background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:430px;box-shadow:0 24px 60px rgba(0,0,0,.25);
-  max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
-@media (max-width:600px){ .modal-bg{padding:10px;} .modal{padding:18px 16px;border-radius:14px;max-height:calc(100dvh - 20px);} }
+  margin:auto;}   /* 짧으면 가운데, 길면 위부터 시작해 스크롤 */
+@media (max-width:600px){ .modal-bg{padding:10px;} .modal{padding:18px 16px;border-radius:14px;} }
 .modal h3{font-size:18px;margin-bottom:16px;letter-spacing:-.02em;}
 .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
@@ -677,10 +679,12 @@ function bindEvents(){
     if(!b.disabled) b.addEventListener('click', ()=>switchTab(b.dataset.tab));
   });
   $('leave-new').addEventListener('click', openLeaveModal);
-  $('pay-new').addEventListener('click', ()=>openPayModal('입금', null));
-  $('pay-new-buy').addEventListener('click', ()=>openPayModal('구매', null));
-  $('pay-new-exp').addEventListener('click', ()=>openPayModal('실비', null));
+  const openPay=(k)=>openPayModal(k, null).catch(err=>alert('요청 창을 열 수 없습니다: '+(err&&err.message||err)));
+  $('pay-new').addEventListener('click', ()=>openPay('입금'));
+  $('pay-new-buy').addEventListener('click', ()=>openPay('구매'));
+  $('pay-new-exp').addEventListener('click', ()=>openPay('실비'));
   $('pay-zip').addEventListener('click', exportReceiptsZip);
+  bindPayListClicks();
   $('exp-add').addEventListener('click', ()=>{ const tr=expAddRow(); tr.querySelector('.ei-desc').focus(); });
   bindPayFilter();
   $('pay-export').addEventListener('click', exportPayments);
@@ -1390,12 +1394,18 @@ function renderPayTable(){
       ${extras(p)}
       <div class="a"><span class="amt">${payAmount(p)}</span>${seeOthers?payActions(p, role):''}</div>
     </div>`).join('') : `<div class="empty">${$('pay-empty').textContent}</div>`;
-  ['pay-body','pay-cards'].forEach(id=>{
-    $(id).querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>decidePayment(b.dataset.id,b.dataset.act));
-    $(id).querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openPayModal(null, b.dataset.edit));
-  });
   document.querySelectorAll('.pay-adm').forEach(el=>el.style.display=seeOthers?'':'none');
   bindAttLinks();
+}
+/* 목록·카드의 결재/수정 버튼 — 컨테이너에 한 번만 위임 바인딩 (재렌더링·모바일 터치에도 안정적) */
+function bindPayListClicks(){
+  ['pay-body','pay-cards'].forEach(id=>{
+    $(id).addEventListener('click', e=>{
+      const act=e.target.closest('[data-act]'), ed=e.target.closest('[data-edit]');
+      if(act && $(id).contains(act)){ e.preventDefault(); decidePayment(act.dataset.id, act.dataset.act); }
+      else if(ed && $(id).contains(ed)){ e.preventDefault(); openPayModal(null, ed.dataset.edit).catch(err=>alert('수정 창을 열 수 없습니다: '+(err&&err.message||err))); }
+    });
+  });
 }
 function resetPayFilter(){
   $('pay-q').value=''; PAY_KIND=''; ['pay-f-status','pay-f-who','pay-f-month'].forEach(id=>$(id).value='');
