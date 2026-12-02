@@ -162,14 +162,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   .cards{display:block;}
 }
 .empty{padding:30px;text-align:center;color:var(--soft);font-size:13.5px;}
-/* 모달: 창이 화면보다 길면 배경(오버레이) 전체가 스크롤 — 삼성인터넷 등 어떤 브라우저에서도 동작 */
-.modal-bg{position:fixed;inset:0;background:rgba(20,20,25,.45);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:20px;
-  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
-.modal{background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:430px;box-shadow:0 24px 60px rgba(0,0,0,.25);
-  margin:auto;}   /* 짧으면 가운데, 길면 위부터 시작해 스크롤 */
-@media (max-width:600px){ .modal-bg{padding:10px;} .modal{padding:18px 16px;border-radius:14px;} }
-.modal h3{font-size:18px;margin-bottom:16px;letter-spacing:-.02em;}
-.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+/* 대화상자(모달): 클래스명을 lk-dlg 로 — 광고차단기가 "modal/popup" 류 이름을 숨기는 경우 회피
+   배치는 가장 단순한 블록 레이아웃(위에서부터 쌓임 + 배경 전체 스크롤) → 어떤 브라우저에서도 동일하게 보임 */
+.lk-dlg-bg{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;background:rgba(20,20,25,.45);z-index:50;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:24px 20px 48px;display:block;}
+.lk-dlg{position:relative;display:block;background:var(--card);border-radius:16px;padding:24px;width:100%;max-width:430px;
+  margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.25);}
+@media (min-width:601px) and (min-height:720px){ .lk-dlg{margin:6vh auto 0;} }   /* 큰 화면에선 살짝 아래로 */
+@media (max-width:600px){ .lk-dlg-bg{padding:12px 10px 40px;} .lk-dlg{padding:18px 16px;border-radius:14px;} }
+.lk-dlg h3{font-size:18px;margin-bottom:16px;letter-spacing:-.02em;}
+.lk-dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .loading{text-align:center;color:var(--soft);font-size:13.5px;padding:14px;}
 .soon{padding:50px 20px;text-align:center;color:var(--soft);}
@@ -449,8 +451,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 </div>
 
 <!-- 결제요청 모달 -->
-<div id="pay-bg" class="modal-bg hidden">
-  <div class="modal" style="max-width:480px" id="pay-modal">
+<div id="pay-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg" style="max-width:480px" id="pay-modal">
     <h3 id="pay-modal-title">결제(입금) 요청</h3>
     <input type="hidden" id="pay-id" />
     <input type="hidden" id="pay-kind" value="입금" />
@@ -495,13 +497,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     </div>
     <div class="field"><label>메모 (선택)</label><textarea id="p-memo" rows="2" placeholder="참고 사항 · 요청 내용 등" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#fbfbf9;resize:vertical"></textarea></div>
     <div class="field" id="pay-file-field"><label id="pay-file-label">첨부파일 (선택 · 이미지·PDF, 여러 개 가능)</label><input id="p-files" type="file" multiple accept="image/*,.pdf" style="width:100%;font-size:13px" /></div>
-    <div class="modal-foot"><button class="btn secondary" id="pay-cancel">취소</button><button class="btn accent" id="pay-submit">요청</button></div>
+    <div class="lk-dlg-foot"><button class="btn secondary" id="pay-cancel">취소</button><button class="btn accent" id="pay-submit">요청</button></div>
   </div>
 </div>
 
 <!-- 휴가 신청 모달 -->
-<div id="leave-bg" class="modal-bg hidden">
-  <div class="modal">
+<div id="leave-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg">
     <h3>휴가 신청</h3>
     <div class="field"><label>종류</label><select id="lv-type"></select></div>
     <div class="row2">
@@ -511,7 +513,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div style="background:#f0f6ff;border:1px solid var(--accent-soft);border-radius:10px;padding:10px 13px;margin-bottom:6px;font-size:13.5px;">
       신청 일수 <b id="lv-days" style="color:var(--accent)">0</b>일 <span id="lv-deduct" style="color:var(--soft);font-size:12px"></span>
     </div>
-    <div class="modal-foot">
+    <div class="lk-dlg-foot">
       <button class="btn secondary" id="lv-cancel">취소</button>
       <button class="btn accent" id="lv-submit">신청</button>
     </div>
@@ -519,8 +521,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 </div>
 
 <!-- 프로젝트 생성/수정 모달 -->
-<div id="pj-bg" class="modal-bg hidden">
-  <div class="modal" style="max-width:520px">
+<div id="pj-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg" style="max-width:520px">
     <h3 id="pj-modal-title">새 프로젝트</h3>
     <input type="hidden" id="pj-id" />
     <div class="field"><label>프로젝트명</label><input id="pj-name" type="text" placeholder="프로젝트 제목" /></div>
@@ -529,7 +531,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <div class="field"><label>상태</label><select id="pj-status"><option>진행중</option><option>완료</option><option>보류</option></select></div>
     </div>
     <div class="field"><label>참여 인원</label><div id="pj-members" class="memsel"></div></div>
-    <div class="modal-foot">
+    <div class="lk-dlg-foot">
       <button class="btn danger sm hidden" id="pj-delete" style="margin-right:auto">삭제</button>
       <button class="btn secondary" id="pj-cancel">취소</button>
       <button class="btn accent" id="pj-save">저장</button>
@@ -538,8 +540,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 </div>
 
 <!-- 프로젝트 상세 모달 -->
-<div id="pd-bg" class="modal-bg hidden">
-  <div class="modal" style="max-width:560px">
+<div id="pd-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg" style="max-width:560px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
       <h3 id="pd-title" style="margin-bottom:4px"></h3>
       <button class="btn secondary sm hidden" id="pd-edit">정보 수정</button>
@@ -553,22 +555,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <input id="pd-todo-due" type="date" title="마감일(선택)" style="padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13.5px" />
       <button class="btn sm" id="pd-todo-add">추가</button>
     </div>
-    <div class="modal-foot"><button class="btn accent" id="pd-close">닫기</button></div>
+    <div class="lk-dlg-foot"><button class="btn accent" id="pd-close">닫기</button></div>
   </div>
 </div>
 
 <!-- 날짜 상세(일정·휴가) 모달 -->
-<div id="day-bg" class="modal-bg hidden">
-  <div class="modal">
+<div id="day-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg">
     <h3 id="day-title">일정 · 휴가</h3>
     <div id="day-list" style="margin-bottom:8px"></div>
-    <div class="modal-foot"><button class="btn secondary" id="day-close">닫기</button></div>
+    <div class="lk-dlg-foot"><button class="btn secondary" id="day-close">닫기</button></div>
   </div>
 </div>
 
 <!-- 일정 등록/수정 모달 -->
-<div id="ev-bg" class="modal-bg hidden">
-  <div class="modal">
+<div id="ev-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg">
     <h3 id="ev-title">일정 등록</h3>
     <input type="hidden" id="ev-id" />
     <div class="field"><label>제목</label><input id="ev-name" type="text" placeholder="일정 제목" /></div>
@@ -587,7 +589,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     <div class="field"><label>관련처</label><input id="ev-related" type="text" placeholder="거래처/현장 등 (선택)" /></div>
     <div class="field"><label>색상</label><div class="swatches" id="ev-swatches"></div></div>
     <div id="ev-owner-note" style="font-size:12px;color:var(--soft);margin-bottom:8px;"></div>
-    <div class="modal-foot">
+    <div class="lk-dlg-foot">
       <button class="btn danger sm hidden" id="ev-delete" style="margin-right:auto">삭제</button>
       <button class="btn secondary" id="ev-cancel">취소</button>
       <button class="btn accent" id="ev-save">저장</button>
@@ -596,8 +598,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 </div>
 
 <!-- 직원 추가 모달 -->
-<div id="staff-bg" class="modal-bg hidden">
-  <div class="modal">
+<div id="staff-bg" class="lk-dlg-bg hidden">
+  <div class="lk-dlg">
     <h3>직원 추가</h3>
     <div class="field"><label>이름</label><input id="st-name" type="text" placeholder="홍길동" /></div>
     <div class="field"><label>이메일 (로그인 아이디)</label><input id="st-email" type="email" placeholder="name@linkerinc.co.kr" /></div>
@@ -607,7 +609,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
     </div>
     <div class="field"><label>초기 비밀번호</label><input id="st-pw" type="text" placeholder="직원에게 전달할 초기 비밀번호 (6자 이상)" /></div>
     <div id="st-msg" style="font-size:13px;color:var(--danger);min-height:18px;margin-bottom:6px"></div>
-    <div class="modal-foot">
+    <div class="lk-dlg-foot">
       <button class="btn secondary" id="st-cancel">취소</button>
       <button class="btn accent" id="st-submit">계정 생성</button>
     </div>
@@ -1578,6 +1580,14 @@ async function openPayModal(kind, id){
     }
   }
   $('pay-bg').classList.remove('hidden');
+  $('pay-bg').scrollTop = 0;
+  // 창 상자가 실제로 그려졌는지 확인 — 광고차단기 등이 숨기면 원인을 알려줌
+  setTimeout(()=>{
+    const box=$('pay-modal'), r=box.getBoundingClientRect(), cs=getComputedStyle(box);
+    if(!$('pay-bg').classList.contains('hidden') && (r.height<40 || cs.display==='none' || cs.visibility==='hidden' || cs.opacity==='0')){
+      alert('요청 창이 브라우저에 의해 숨겨졌습니다.\n삼성인터넷/크롬의 광고차단기(AdGuard, 애드블록 등)에서 app.linkerinc.co.kr 을 허용 목록에 넣거나, 다른 브라우저로 열어주세요.');
+    }
+  }, 250);
 }
 /* 업로드 전 이미지 자동 축소 — 긴 변 1600px, JPEG 품질 0.82 (영수증 글씨 충분히 읽힘, 용량 1/5~1/10) */
 async function shrinkImage(file){
